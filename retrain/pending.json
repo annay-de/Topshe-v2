@@ -1,8 +1,10 @@
 {
- "status": "training",
+ "status": "failed",
  "started": "2026-12-06T01:05:46+00:00",
  "started_ts": 1796519146.7436209,
  "kernel": "annayde/topshe-trainer",
  "interactions": 0,
- "role": "command"
+ "role": "command",
+ "reason": "timed out",
+ "ended": "2026-12-06T17:55:38+00:00"
 }
