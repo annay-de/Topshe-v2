@@ -1,1 +1,120 @@
-
+[{"stream_name":"stderr","time":6.283301932,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.283345165,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":7.105531307,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.10555901,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.105564283,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.105568017,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.720213657,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.720244098,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.720249283,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.72025372,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":44.456903796,"data":"name, memory.total [MiB]\r\n"}
+,{"stream_name":"stdout","time":44.456943072,"data":"Tesla T4, 15360 MiB\r\n"}
+,{"stream_name":"stdout","time":44.456947971,"data":"Tesla T4, 15360 MiB\r\n"}
+,{"stream_name":"stdout","time":45.967925987,"data":"interactions 0 | facts 0 | past messages 2259 | cached chat 674 | last week's scores: True\n"}
+,{"stream_name":"stdout","time":46.59237326,"data":"hearing pool: 2991 items\n"}
+,{"stream_name":"stdout","time":46.7040984,"data":"synthetic 11117 | re-weighted extra 0 | yours 0 | style 1500 | eval: synth 200 bengali 150 yours 0 style 100\n"}
+,{"stream_name":"stdout","time":58.291551775,"data":"🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.\n"}
+,{"stream_name":"stdout","time":87.71852654,"data":"Unsloth: xformers is installed but cannot load with torch 2.11.0+cu130, so PyTorch attention is used instead.\n"}
+,{"stream_name":"stdout","time":87.718565963,"data":"To install a matching xformers, run `unsloth install-kernels xformers`, or `pip uninstall xformers` to hide this. UNSLOTH_ENABLE_LOGGING=1 shows the full error.\n"}
+,{"stream_name":"stdout","time":87.718571115,"data":"🦥 Unsloth Zoo will now patch everything to make training faster!\n"}
+,{"stream_name":"stdout","time":92.685944419,"data":"==((====))==  Unsloth 2026.11.9: Fast Qwen3_5 patching. Transformers: 5.17.0.\n"}
+,{"stream_name":"stdout","time":92.685978494,"data":"   \\\\   /|    Tesla T4. Num GPUs = 1. Max memory: 14.562 GB. Platform: Linux.\n"}
+,{"stream_name":"stdout","time":92.68598603,"data":"O^O/ \\_/ \\    Torch: 2.11.0+cu130. CUDA: 7.5. CUDA Toolkit: 13.0. Triton: 3.6.0\n"}
+,{"stream_name":"stdout","time":92.685991377,"data":"\\        /    Bfloat16 = FALSE. FA [Xformers = None. FA2 = False]\n"}
+,{"stream_name":"stdout","time":92.685996556,"data":" \"-____-\"     Free license: http://github.com/unslothai/unsloth\n"}
+,{"stream_name":"stdout","time":92.686001742,"data":"Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!\n"}
+,{"stream_name":"stdout","time":93.854718763,"data":"Unsloth: Using float16 precision for qwen3_5 won't work! Using float32.\n"}
+,{"stream_name":"stderr","time":94.306181003,"data":"/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.\n"}
+,{"stream_name":"stderr","time":94.30621519,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":94.508646813,"data":"/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.\n"}
+,{"stream_name":"stderr","time":94.508678848,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":94.508682339,"data":"\n"}
+,{"stream_name":"stderr","time":94.508685138,"data":"/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.\n"}
+,{"stream_name":"stderr","time":94.508688817,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":94.722107707,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":94.925021078,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":94.925047011,"data":"\n"}
+,{"stream_name":"stderr","time":94.925053238,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":123.475470343,"data":"'\u003c|im_start|\u003esystem\\n{SYSTEM}\u003c|im_end|\u003e\\n\u003c|im_start|\u003euser\\n{USER}\u003c|im_end|\u003e\\n\u003c|im_start|\u003eassistant\\n\u003cthink\u003e\\n\\n\u003c/think\u003e\\n\\n'\n"}
+,{"stream_name":"stdout","time":123.52826318,"data":"Reusing 674 cached chat examples\n"}
+,{"stream_name":"stdout","time":123.52829172,"data":"train rows: 12941 {'chat': 674, 'command': 4850, 'command_bn': 2660, 'heard': 2708, 'identity': 264, 'memory_chat': 120, 'memory_command': 165, 'style': 1500}\n"}
+,{"stream_name":"stdout","time":131.646121281,"data":"Dataset({\n"}
+,{"stream_name":"stdout","time":131.646161811,"data":"    features: ['input_ids', 'attention_mask', 'labels'],\n"}
+,{"stream_name":"stdout","time":131.646168862,"data":"    num_rows: 12941\n"}
+,{"stream_name":"stdout","time":131.646174148,"data":"}) | tokens: median 141 max 423\n"}
+,{"stream_name":"stderr","time":132.386782377,"data":"==((====))==  Unsloth - 2x faster free finetuning | Num GPUs used = 1\n"}
+,{"stream_name":"stderr","time":132.386812619,"data":"   \\\\   /|    Num examples = 12,941 | Num Epochs = 2 | Total steps = 1,618\n"}
+,{"stream_name":"stderr","time":132.386819203,"data":"O^O/ \\_/ \\    Batch size per device = 2 | Gradient accumulation steps = 8\n"}
+,{"stream_name":"stderr","time":132.386824719,"data":"\\        /    Data Parallel GPUs = 1 | Total batch size (2 x 8 x 1) = 16\n"}
+,{"stream_name":"stderr","time":132.386841215,"data":" \"-____-\"     Trainable parameters = 21,645,312 of 874,631,232 (2.47% trained)\n"}
+,{"stream_name":"stderr","time":132.386845798,"data":"\n"}
+,{"stream_name":"stderr","time":132.386849834,"data":"==((====))==  Unsloth - 2x faster free finetuning | Num GPUs used = 1\n"}
+,{"stream_name":"stderr","time":132.386854038,"data":"   \\\\   /|    Num examples = 12,941 | Num Epochs = 2 | Total steps = 1,618\n"}
+,{"stream_name":"stderr","time":132.386858234,"data":"O^O/ \\_/ \\    Batch size per device = 2 | Gradient accumulation steps = 8\n"}
+,{"stream_name":"stderr","time":132.386862485,"data":"\\        /    Data Parallel GPUs = 1 | Total batch size (2 x 8 x 1) = 16\n"}
+,{"stream_name":"stderr","time":132.386866503,"data":" \"-____-\"     Trainable parameters = 21,645,312 of 874,631,232 (2.47% trained)\n"}
+,{"stream_name":"stderr","time":144.169320173,"data":"`causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stderr","time":144.16935495,"data":"\n"}
+,{"stream_name":"stderr","time":144.169360291,"data":"`causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stdout","time":5442.409373347,"data":"loss: first [1.2128561401367188, 0.44832874298095704, 0.3574709701538086] last [0.04004669189453125, 0.08462727546691895, 0.04747673988342285]\n"}
+,{"stream_name":"stderr","time":5442.8175181,"data":"Unsloth: Restored added_tokens_decoder metadata in /kaggle/working/lora/tokenizer_config.json.\n"}
+,{"stream_name":"stderr","time":5442.817549656,"data":"\n"}
+,{"stream_name":"stderr","time":5442.817556086,"data":"Unsloth: Restored added_tokens_decoder metadata in /kaggle/working/lora/tokenizer_config.json.\n"}
+,{"stream_name":"stdout","time":5445.031145248,"data":"Training done in 91 min\n"}
+,{"stream_name":"stderr","time":5455.016426483,"data":"`causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stderr","time":5455.016460746,"data":"\n"}
+,{"stream_name":"stderr","time":5455.016467637,"data":"`causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stdout","time":5843.1710817,"data":"{\n"}
+,{"stream_name":"stdout","time":5843.171130226,"data":" \"role\": \"command\",\n"}
+,{"stream_name":"stdout","time":5843.171137098,"data":" \"synthetic\": {\n"}
+,{"stream_name":"stdout","time":5843.171142328,"data":"  \"n\": 200,\n"}
+,{"stream_name":"stdout","time":5843.171147176,"data":"  \"valid\": 1.0,\n"}
+,{"stream_name":"stdout","time":5843.171152107,"data":"  \"action\": 1.0,\n"}
+,{"stream_name":"stdout","time":5843.17116331,"data":"  \"exact\": 1.0\n"}
+,{"stream_name":"stdout","time":5843.171167486,"data":" },\n"}
+,{"stream_name":"stdout","time":5843.171170594,"data":" \"bengali\": {\n"}
+,{"stream_name":"stdout","time":5843.171173746,"data":"  \"n\": 150,\n"}
+,{"stream_name":"stdout","time":5843.171176858,"data":"  \"valid\": 1.0,\n"}
+,{"stream_name":"stdout","time":5843.171180046,"data":"  \"action\": 0.9933333333333333,\n"}
+,{"stream_name":"stdout","time":5843.171183434,"data":"  \"exact\": 0.9866666666666667\n"}
+,{"stream_name":"stdout","time":5843.171186707,"data":" },\n"}
+,{"stream_name":"stdout","time":5843.171215534,"data":" \"heard\": {\n"}
+,{"stream_name":"stdout","time":5843.17122111,"data":"  \"n\": 283,\n"}
+,{"stream_name":"stdout","time":5843.171225404,"data":"  \"valid\": 1.0,\n"}
+,{"stream_name":"stdout","time":5843.171229304,"data":"  \"action\": 0.9646643109540636,\n"}
+,{"stream_name":"stdout","time":5843.171233966,"data":"  \"exact\": 0.8763250883392226\n"}
+,{"stream_name":"stdout","time":5843.171237992,"data":" },\n"}
+,{"stream_name":"stdout","time":5843.171241517,"data":" \"yours\": null,\n"}
+,{"stream_name":"stdout","time":5843.171245199,"data":" \"style_routing\": 0.98,\n"}
+,{"stream_name":"stdout","time":5843.171248987,"data":" \"memory_commands\": 1.0,\n"}
+,{"stream_name":"stdout","time":5843.171252742,"data":" \"memory_chat\": 1.0,\n"}
+,{"stream_name":"stdout","time":5843.171256399,"data":" \"chat_samples\": {\n"}
+,{"stream_name":"stdout","time":5843.171260192,"data":"  \"who directed pather panchali?\": \"Panchayat Panchali was directed by Anirban Das. He is a well-known director who worked on many films.\",\n"}
+,{"stream_name":"stdout","time":5843.171264968,"data":"  \"what is an instrumental variable, simply?\": \"An instrumental variable is a variable that affects your outcome but doesn't directly cause it. Think of it as a hidden clue that helps you find a real cause. It's like a tool that lets you study a complex relationship without directly manipulating the variable.\",\n"}
+,{"stream_name":"stdout","time":5843.171270881,"data":"  \"who are you?\": \"I'm Alfred, your assistant. I play music, set alarms and reminders, call or message people, open apps and answer questions.\",\n"}
+,{"stream_name":"stdout","time":5843.171275183,"data":"  \"পথের পাঁচালী কে বানিয়েছিল?\": \"পথের পাঁচালী রামায়ে বানিয়েছিল। তিনি প্রতিটিয়েও তার প্রতিটিয়ার প্রকাশ করে।\"\n"}
+,{"stream_name":"stdout","time":5843.171283044,"data":" },\n"}
+,{"stream_name":"stdout","time":5843.171290407,"data":" \"chat_ok\": true,\n"}
+,{"stream_name":"stdout","time":5843.17129308,"data":" \"train_rows\": 12941,\n"}
+,{"stream_name":"stdout","time":5843.171295689,"data":" \"your_interactions\": 0,\n"}
+,{"stream_name":"stdout","time":5843.171298238,"data":" \"base_model\": \"unsloth/Qwen3.5-0.8B\",\n"}
+,{"stream_name":"stdout","time":5843.171301746,"data":" \"loss_last\": 0.04747673988342285,\n"}
+,{"stream_name":"stdout","time":5843.171318613,"data":" \"minutes_to_eval\": 97\n"}
+,{"stream_name":"stdout","time":5843.171323103,"data":"}\n"}
+,{"stream_name":"stdout","time":5843.186463268,"data":"__notebook__.ipynb\n"}
+,{"stream_name":"stdout","time":5843.186486939,"data":"chat_distill.jsonl\n"}
+,{"stream_name":"stdout","time":5843.186492108,"data":"eval.json\n"}
+,{"stream_name":"stdout","time":5843.186495918,"data":"lora\n"}
+,{"stream_name":"stdout","time":5843.186499587,"data":"prompt_template.json\n"}
+,{"stream_name":"stdout","time":5843.186503578,"data":"unsloth_compiled_cache\n"}
+,{"stream_name":"stdout","time":5843.18650746,"data":"Total 97 min\n"}
+,{"stream_name":"stderr","time":5848.595673551,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":5848.595720069,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":5848.744707153,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":5848.744737816,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":5849.561756519,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":5849.656965111,"data":"[NbConvertApp] Writing 119217 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":5852.495857457,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":5853.39391276,"data":"[NbConvertApp] Writing 611633 bytes to __results__.html\n"}
+]
