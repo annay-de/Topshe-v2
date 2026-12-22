@@ -1,0 +1,56 @@
+name: Deploy online brain (Modal)
+
+# Puts Alfred's online brain on Modal and publishes its address + key for the app
+# (release "online-brain", private like the repo; the app reads it on Sync with your GitHub token).
+# Needs repo secrets MODAL_TOKEN_ID and MODAL_TOKEN_SECRET (modal.com > Settings > API tokens).
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Modal keys
+        run: |
+          if [ -z "$MODAL_TOKEN_ID" ] || [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "::error::Add MODAL_TOKEN_ID and MODAL_TOKEN_SECRET as repo secrets first"; exit 1; fi
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q modal
+      - name: Keep the same key as before (or make one)
+        run: |
+          mkdir -p out
+          if gh release download online-brain -p online.json -D prev 2>/dev/null; then
+            KEY=$(python -c "import json;print(json.load(open('prev/online.json'))['key'])")
+          else
+            KEY=$(python -c "import secrets;print(secrets.token_urlsafe(32))")
+          fi
+          echo "::add-mask::$KEY"
+          echo "KEY=$KEY" >> $GITHUB_ENV
+          modal secret create alfred-brain-key ALFRED_KEY="$KEY" --force
+      - name: Deploy
+        run: |
+          modal deploy online/alfred_brain_modal.py 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[a-zA-Z0-9.-]+\.modal\.run' deploy.log | head -1)
+          [ -n "$URL" ] || { echo "::error::No URL in deploy output"; exit 1; }
+          echo "URL=$URL" >> $GITHUB_ENV
+      - name: First start (downloads the model once; can take several minutes)
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -m 60 "$URL/health" || true)
+            echo "try $i: $code"; [ "$code" = "200" ] && break; sleep 15
+          done
+          curl -s -m 120 "$URL/v1/chat/completions" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+            -d '{"messages":[{"role":"system","content":"You are Alfred, a helpful voice assistant. Answer in one short sentence."},{"role":"user","content":"Who directed Pather Panchali?"}],"max_tokens":60,"chat_template_kwargs":{"enable_thinking":false}}' \
+            | python -c "import sys,json; print('Test answer:', json.load(sys.stdin)['choices'][0]['message']['content'])"
+      - name: Publish address for the app
+        run: |
+          python -c "import json,os;json.dump({'url':os.environ['URL'],'key':os.environ['KEY'],'model':'Qwen3.5-9B'},open('out/online.json','w'))"
+          gh release view online-brain >/dev/null 2>&1 || gh release create online-brain --title "Online brain address" --notes "Read by the app on Sync. Private." --latest=false
+          gh release upload online-brain out/online.json --clobber

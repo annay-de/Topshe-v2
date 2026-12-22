@@ -161,6 +161,7 @@ class ListenerService : Service() {
     /** Handles one "Alfred ..." request. Returns false if you asked it to stop. */
     private suspend fun handleWake(e: Ear, pushed: Boolean = false): Boolean {
         speaker.beep()
+        OnlineBrain.wake(this)                    // start the online GPU while you talk
         setState(State.HEARING, "Go ahead, I'm listening...")
         event(if (pushed) "Listening - speak now" else "Heard \"Alfred\" - speak now")
         e.bengali = prefs.bengaliHearing

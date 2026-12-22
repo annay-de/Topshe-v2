@@ -346,6 +346,17 @@ object Sync {
                 out.append("Downloading $what in the background" + if (metered) " (starts when you're on Wi-Fi)." else " - see the notification.")
             }
         }.onFailure { out.append("Brain check failed: ${it.message}") }
+        // The online brain's address and key (published by the "Deploy online brain" workflow)
+        runCatching {
+            val rel = getJson(prefs, "/repos/${prefs.githubRepo}/releases/tags/online-brain") as? JSONObject
+            val assets = rel?.optJSONArray("assets")
+            val a = (0 until (assets?.length() ?: 0)).map { assets!!.getJSONObject(it) }.firstOrNull { it.optString("name") == "online.json" }
+            if (a != null) {
+                val j = JSONObject(openAsset(prefs, a.getString("url")).bufferedReader().readText())
+                OnlineBrain.save(ctx, j.getString("url"), j.getString("key"))
+                out.append("\nOnline brain ready.")
+            }
+        }
         runCatching { Updater.available(ctx) }.getOrNull()?.let { n ->
             out.append("\nApp build $n is available: open Alfred and tap Update the app.")
             notify(ctx, "App build $n is ready. Open Alfred and tap Update the app.", 43)

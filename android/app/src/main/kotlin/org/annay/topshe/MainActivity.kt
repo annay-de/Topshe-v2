@@ -385,9 +385,10 @@ class MainActivity : Activity() {
 
     private fun bnLabel() = "Bengali hearing: " + if (prefs.bengaliHearing) "on (tap to turn off)" else "off (tap to turn on)"
 
-    private fun brainLine() =
+    private fun brainLine() = (
         if (prefs.brainVersion > 0) "Brain v${prefs.brainVersion} installed" + (if (prefs.chatVersion > 0) " + chat brain v${prefs.chatVersion}." else ".")
         else "No brain yet: paste the token and tap Sync now (on Wi-Fi)."
+        ).let { it + "\nOnline brain: " + if (OnlineBrain.configured(this)) "ready." else "not set up yet." }
 
     private fun runtimePermsOk(): Boolean {
         val need = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS,

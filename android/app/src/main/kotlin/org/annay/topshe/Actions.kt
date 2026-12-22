@@ -62,9 +62,21 @@ class Actions(private val ctx: Context, private val speaker: Speaker,
                     // "What's this?" / "reply to this": include what was on screen when you called Alfred
                     val ask = if (ScreenContext.relevant(q)) "On my screen (${ScreenContext.recentApp()}):\n" +
                         ScreenContext.recent()!!.take(1500) + "\n\nMy question: $q" else q
-                    val answer = Brain.chat(ask, memory.facts()) { speaker.streamUpdate(it) }
-                    if (Brain.lastStats.isNotBlank()) ActivityLog.add(ctx, Brain.lastStats)
-                    if (Brain.wasStopped) { speaker.streamCancel(); return Result(true, "cancelled") }
+                    // The big online brain when there's internet; the phone brain otherwise
+                    var answer: String? = null
+                    if (OnlineBrain.usable(ctx)) {
+                        val t0 = System.currentTimeMillis()
+                        answer = OnlineBrain.chat(ctx, ask, memory.facts()) { speaker.streamUpdate(it) }
+                        ActivityLog.add(ctx, if (answer != null) "Online brain: %.1fs".format((System.currentTimeMillis() - t0) / 1000.0)
+                                             else "Online brain failed (${OnlineBrain.lastError}); using the phone brain")
+                        if (OnlineBrain.stop) { speaker.streamCancel(); return Result(true, "cancelled") }
+                        if (answer == null) speaker.streamStart()
+                    }
+                    if (answer == null) {
+                        answer = Brain.chat(ask, memory.facts()) { speaker.streamUpdate(it) }
+                        if (Brain.lastStats.isNotBlank()) ActivityLog.add(ctx, Brain.lastStats)
+                        if (Brain.wasStopped) { speaker.streamCancel(); return Result(true, "cancelled") }
+                    }
                     speaker.streamEnd(answer)
                 }
             }

@@ -66,6 +66,7 @@ object Brain {
 
     /** Ends the current answer right away (kill switch, Stop button). Never blocks. */
     fun stopNow() {
+        OnlineBrain.stop = true
         if (handle == 0L && chatHandle == 0L) return
         wasStopped = true
         runCatching { NativeLlama.abort() }

@@ -199,6 +199,7 @@ class HomeScreen(private val act: Activity, private val k: Kit,
 
     /** Opening the chat gets the brain ready in the background (quick commands never wait for it). */
     fun warmUp() {
+        OnlineBrain.wake(act)                     // start the online GPU early (no-op if not set up)
         if (warmed || busy || !Store.brain(act).exists()) return
         warmed = true
         val eng = engine()
