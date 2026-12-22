@@ -24,7 +24,7 @@ jobs:
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
           pip install -q --index-url https://download.pytorch.org/whl/cpu torch
-          pip install -q edge-tts numpy scipy onnxruntime onnx requests tqdm
+          pip install -q edge-tts numpy scipy onnxruntime onnx requests tqdm scikit-learn
           pip install -q --no-deps openwakeword
       - name: Train
         run: python training/wakeword/train_wakeword_v1.py --steps ${{ inputs.steps }} --acav_gb ${{ inputs.acav_gb }} --mine branding/wakeword
