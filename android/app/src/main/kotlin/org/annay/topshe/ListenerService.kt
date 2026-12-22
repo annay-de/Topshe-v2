@@ -57,6 +57,8 @@ class ListenerService : Service() {
             private set
         @Volatile private var talkNow = false
         @Volatile private var oneShot = false
+        /** After an answer, listen a few seconds for a follow-up without the wake word (like Siri). */
+        @Volatile private var followUpNext = false
 
         fun send(ctx: Context, action: String) {
             val i = Intent(ctx, ListenerService::class.java).setAction(action)
@@ -142,6 +144,13 @@ class ListenerService : Service() {
                     talkNow = false
                     if (!woke && !pushed) break
                     if (!handleWake(e, pushed)) { pauseFromInside(); break }
+                    var more = 0
+                    while (followUpNext && more < 3 && isActive) {          // conversation: keep going
+                        more++
+                        e.flush(150)
+                        if (!handleWake(e, pushed = true, followUp = true)) break
+                    }
+                    followUpNext = false
                     if (oneShot) { oneShot = false; kill(); break }
                     e.flush()
                     if (isActive) setState(State.LISTENING, "Listening for \"Alfred\"")
@@ -159,14 +168,16 @@ class ListenerService : Service() {
     }
 
     /** Handles one "Alfred ..." request. Returns false if you asked it to stop. */
-    private suspend fun handleWake(e: Ear, pushed: Boolean = false): Boolean {
-        speaker.beep()
+    private suspend fun handleWake(e: Ear, pushed: Boolean = false, followUp: Boolean = false): Boolean {
+        if (!followUp) speaker.beep()
         OnlineBrain.wake(this)                    // start the online GPU while you talk
-        setState(State.HEARING, "Go ahead, I'm listening...")
-        event(if (pushed) "Listening - speak now" else "Heard \"Alfred\" - speak now")
+        setState(State.HEARING, if (followUp) "Anything else? (just talk)" else "Go ahead, I'm listening...")
+        event(if (followUp) "Still listening - no need to say Alfred" else if (pushed) "Listening - speak now" else "Heard \"Alfred\" - speak now")
         e.bengali = prefs.bengaliHearing
-        var u = if (pushed) e.capture(waitMs = 6000) else e.capture()
+        var u = if (followUp) e.capture(waitMs = 4500) else if (pushed) e.capture(waitMs = 6000) else e.capture()
+        if (followUp && u.speech.isEmpty()) return true            // no follow-up: back to waiting quietly
         if (pushed && u.speech.isEmpty()) { event("Didn't hear anything - tap the mic and speak"); return true }
+        followUpNext = false
         if (!pushed) {                     // 🎙 tapped on your phone = it's you; a wake word must be your voice
             val score = e.voiceScore(u.all)
             if (score == null || score < prefs.voiceThreshold) {
@@ -265,6 +276,7 @@ class ListenerService : Service() {
             if (r?.answer != null) {
                 speaker.streamEnd(r.answer)
                 memory.log(heard, JSONObject().put("action", "chat").put("query", h.en), "chat")
+                followUpNext = true                    // a conversation: listen for a follow-up
                 return true
             }
             online = r?.action
@@ -280,6 +292,7 @@ class ListenerService : Service() {
             return true
         }
         val r = actions.run(cmd, h.en.ifBlank { h.bn }, asker)
+        if (cmd.optString("action") == "chat" && r.keepListening) followUpNext = true
         memory.log(heard, cmd, r.outcome)
         last = if (r.outcome == "ok" || r.outcome == "confirmed") Last(heard, cmd, System.currentTimeMillis()) else null
         return r.keepListening
