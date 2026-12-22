@@ -269,10 +269,20 @@ def main():
 
     # big real-world negatives
     base = "https://huggingface.co/datasets/davidscripka/openwakeword_features/resolve/main/"
-    acav, ashape = npy_partial(base + "openwakeword_features_ACAV100M_2000_hrs_16bit.npy", int(a.acav_gb * 1e9), work / "acav.npy")
-    print("ACAV part:", acav.shape, "of", ashape, acav.dtype, flush=True)
-    val, vshape = npy_partial(base + "validation_set_features.npy", int(3e9), work / "val.npy")
-    print("validation:", val.shape, "of", vshape, val.dtype, flush=True)
+    try:
+        acav, ashape = npy_partial(base + "openwakeword_features_ACAV100M_2000_hrs_16bit.npy", int(a.acav_gb * 1e9), work / "acav.npy")
+        print("ACAV part:", acav.shape, "of", ashape, acav.dtype, flush=True)
+        if acav.ndim != 3 or acav.shape[1:] != (16, 96):
+            raise ValueError(f"unexpected shape {acav.shape}")
+    except Exception as e:                       # fall back to our own negatives only
+        print("ACAV negatives unavailable:", e, flush=True)
+        acav = np.concatenate([Xn_near, Xn_speech]).astype(np.float16)
+    try:
+        val, vshape = npy_partial(base + "validation_set_features.npy", int(3e9), work / "val.npy")
+        print("validation:", val.shape, "of", vshape, val.dtype, flush=True)
+    except Exception as e:
+        print("validation features unavailable:", e, flush=True)
+        val = Xn_speech[:, -1, :].astype(np.float16)
 
     # ---------------- train ----------------
     import torch
@@ -317,6 +327,8 @@ def main():
     sn = score(Xn_near)
     # validation: continuous stream of embeddings (frames x 96) -> sliding 16-frame windows (80 ms steps)
     v = val.astype(np.float32)
+    if v.ndim == 3 and v.shape[1:] != (16, 96):
+        v = v.reshape(-1, 96)
     if v.ndim == 2:
         idx = np.arange(0, len(v) - 16)
         vs = np.concatenate([score(np.stack([v[i:i + 16] for i in idx[j:j + 20000]])) for j in range(0, len(idx), 20000)])
