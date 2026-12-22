@@ -84,6 +84,23 @@ object QuickRules {
             if (q.isNotEmpty() && !q.contains(" and ")) return play(q)
         }
         timer(t)?.let { return it }
+        // Phone settings and everyday asks
+        when {
+            t.matches(Regex("^(turn |switch )?(on )?(the )?(flash ?light|torch)( on)?$")) -> return JSONObject().put("action", "flashlight").put("on", true)
+            t.matches(Regex("^(turn |switch )?(off )?(the )?(flash ?light|torch) off$|^(turn|switch) off (the )?(flash ?light|torch)$")) -> return JSONObject().put("action", "flashlight").put("on", false)
+            t.matches(Regex("^(turn |switch )?(on )?(do not disturb|dnd|silent mode)( on)?$|^don'?t disturb me$")) -> return JSONObject().put("action", "dnd").put("on", true)
+            t.matches(Regex("^(turn |switch )?(off )?(do not disturb|dnd|silent mode) off$|^(turn|switch) off (do not disturb|dnd|silent mode)$")) -> return JSONObject().put("action", "dnd").put("on", false)
+            t.matches(Regex("^(read|check) (my |the )?(new |latest )?(messages|notifications|texts)$|^(any|do i have any) (new )?(messages|notifications)\\??$")) -> return JSONObject().put("action", "read_notifications")
+            t.matches(Regex("^(what'?s|what is) (on )?my (calendar|schedule)( today)?$|^what do i have today$")) -> return JSONObject().put("action", "calendar_read").put("day", "today")
+            t.matches(Regex("^(what'?s|what is) (on )?my (calendar|schedule) tomorrow$|^what do i have tomorrow$")) -> return JSONObject().put("action", "calendar_read").put("day", "tomorrow")
+        }
+        Regex("^(take me|navigate|directions|get me directions|drive me|show me the way) (to|home to)? ?(.+)$").find(t)?.let {
+            val d = it.groupValues[3].trim()
+            if (d.isNotEmpty()) return JSONObject().put("action", "navigate").put("destination", d)
+        }
+        Regex("^set (the )?volume (to )?(\\d{1,3})( percent|%)?$").find(t)?.let {
+            return JSONObject().put("action", "set_volume").put("percent", it.groupValues[3].toInt().coerceIn(0, 100))
+        }
         // A plain question goes straight to the chat brain (skips the command brain: answers start sooner)
         if (t.matches(Regex("^(what|what's|whats|who|who's|why|how|when|where|which|explain|define|tell me about|tell me a|is|are|does|do|should|could|can you explain)\\b.*")) &&
             !Regex("\\b(remind|reminder|alarm|timer|call|message|text|whatsapp|play|playing|song|music|open|volume|set|wake)\\b").containsMatchIn(t))

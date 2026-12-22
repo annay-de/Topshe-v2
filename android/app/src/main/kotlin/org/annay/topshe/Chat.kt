@@ -68,7 +68,19 @@ class ChatEngine(private val ctx: Context, private val speaker: Speaker) {
                 return true
             }
         }
-        val cmd = learned ?: quick ?: run {
+        var online: JSONObject? = null
+        if (learned == null && quick == null && OnlineBrain.usable(ctx)) {
+            speaker.streamStart()
+            val r = OnlineBrain.ask(ctx, text, memory.facts()) { speaker.streamUpdate(it) }
+            if (OnlineBrain.stop) { speaker.streamCancel(); return true }
+            if (r?.answer != null) {
+                speaker.streamEnd(r.answer)
+                memory.log(input, JSONObject().put("action", "chat").put("query", text), "chat")
+                return true
+            }
+            online = r?.action
+        }
+        val cmd = learned ?: quick ?: online ?: run {
             if (!Brain.load(ctx)) {
                 speaker.say("I don't have a brain on the phone yet. Finish setup in Settings, step 5.")
                 return true

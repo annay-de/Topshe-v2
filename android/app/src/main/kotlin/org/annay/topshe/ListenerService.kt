@@ -257,7 +257,20 @@ class ListenerService : Service() {
         }
 
         // 4) The brain (only when nothing above matched)
-        val cmd = learned ?: quick ?: Brain.command(heard, memory.facts()).also { logSpeed() }
+        var online: JSONObject? = null
+        if (learned == null && quick == null && OnlineBrain.usable(this)) {
+            // The big online brain decides (action) or answers (spoken while it's written)
+            speaker.streamStart()
+            val r = OnlineBrain.ask(this, h.en.ifBlank { h.bn }, memory.facts()) { speaker.streamUpdate(it) }
+            if (r?.answer != null) {
+                speaker.streamEnd(r.answer)
+                memory.log(heard, JSONObject().put("action", "chat").put("query", h.en), "chat")
+                return true
+            }
+            online = r?.action
+            if (r == null) ActivityLog.add(this, "Online brain failed (${OnlineBrain.lastError}); using the phone brain")
+        }
+        val cmd = learned ?: quick ?: online ?: Brain.command(heard, memory.facts()).also { logSpeed() }
         if (cmd == null) { speaker.say("Sorry, I got confused. Try again?"); memory.log(heard, null, "failed"); return true }
 
         // The brain sometimes reads noise as "stop": only stop if you actually said a stop word

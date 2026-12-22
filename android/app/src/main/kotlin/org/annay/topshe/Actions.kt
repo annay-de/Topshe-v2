@@ -21,6 +21,7 @@ import java.util.Calendar
  */
 class Actions(private val ctx: Context, private val speaker: Speaker,
               private val memory: Memory, private val music: Music) {
+    private val phone = PhoneActions(ctx, speaker)
 
     /** Asks a question out loud and returns what you said (only if it's your voice), or null. */
     interface Asker { suspend fun ask(question: String): String? }
@@ -52,6 +53,14 @@ class Actions(private val ctx: Context, private val speaker: Speaker,
                 speaker.say(if (n > 0) "Done, I've forgotten that." else "I didn't have anything like that saved.")
             }
             "stop" -> { speaker.say("Okay, going quiet."); return Result(false, "ok") }
+            "navigate" -> phone.navigate(a)
+            "calendar_add" -> phone.calendarAdd(a)
+            "calendar_read" -> phone.calendarRead(a)
+            "flashlight" -> phone.flashlight(a.optBoolean("on", true))
+            "dnd" -> phone.dnd(a.optBoolean("on", true))
+            "set_volume" -> phone.setVolume(a)
+            "read_notifications" -> phone.readNotifications(a)
+            "web_search" -> phone.webOpen(a)
             "chat" -> {
                 outcome = "chat"
                 val q = a.optString("query").ifBlank { heard }

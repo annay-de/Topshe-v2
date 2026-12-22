@@ -372,12 +372,12 @@ class MainActivity : Activity() {
 
     private fun askPermissions() {
         val perms = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS,
-            Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS)
+            Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS,
+            Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
         if (Build.VERSION.SDK_INT >= 33) perms += Manifest.permission.POST_NOTIFICATIONS
         requestPermissions(perms.toTypedArray(), 10)
     }
 
-    @SuppressLint("BatteryLife")
     private fun isAssistant(): Boolean = runCatching {
         if (Build.VERSION.SDK_INT >= 29) getSystemService(android.app.role.RoleManager::class.java)
             .isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT) else false
@@ -392,7 +392,8 @@ class MainActivity : Activity() {
 
     private fun runtimePermsOk(): Boolean {
         val need = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS,
-            Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS)
+            Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS,
+            Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
         if (Build.VERSION.SDK_INT >= 33) need += Manifest.permission.POST_NOTIFICATIONS
         return need.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     }
@@ -417,6 +418,7 @@ class MainActivity : Activity() {
         }
     }
 
+    @SuppressLint("BatteryLife")
     private fun askBattery() {
         val pm = getSystemService(PowerManager::class.java)
         if (pm.isIgnoringBatteryOptimizations(packageName)) { setStatus("Battery: already unrestricted."); return }
