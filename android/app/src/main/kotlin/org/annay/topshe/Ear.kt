@@ -122,6 +122,9 @@ class Ear(ctx: Context, prefs: Prefs) {
     }
 
     /** Voice-match score (cosine, about -1..1; you are usually 0.6+) or null if too little audio. */
+    /** The voice check on just the wake word (last 1.5 s): lets Alfred ignore TV/other people before beeping. */
+    fun wakeVoiceScore(): Float? = voiceScore(preroll.toArray())
+
     fun voiceScore(pcm: ShortArray): Float? =
         runCatching { VoiceModels.embed(speaker, pcm)?.let { VoiceModels.cosine(it, profile) } }.getOrNull()
 

@@ -169,6 +169,15 @@ class ListenerService : Service() {
 
     /** Handles one "Alfred ..." request. Returns false if you asked it to stop. */
     private suspend fun handleWake(e: Ear, pushed: Boolean = false, followUp: Boolean = false): Boolean {
+        if (!pushed && !followUp) {
+            // Quick check that the "Alfred" itself was your voice, before beeping (ignores TV, others, noise)
+            val s = e.wakeVoiceScore()
+            if (s == null || s < prefs.voiceThreshold * 0.75f) {
+                event("Ignored a possible \"Alfred\" (voice ${s?.let { "%.2f".format(it) } ?: "unclear"})")
+                ActivityLog.add(this, "Wake ignored before beep - voice ${s?.let { "%.2f".format(it) } ?: "n/a"}")
+                return true
+            }
+        }
         if (!followUp) speaker.beep()
         OnlineBrain.wake(this)                    // start the online GPU while you talk
         setState(State.HEARING, if (followUp) "Anything else? (just talk)" else "Go ahead, I'm listening...")
