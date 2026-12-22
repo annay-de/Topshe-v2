@@ -1,0 +1,35 @@
+name: Train wake word (Alfred)
+
+# Trains the "Alfred" wake word on a normal runner (CPU) and publishes it as release wakeword-N.
+# The APK build bundles the newest one. Optional: your own recordings in branding/wakeword/ (wav/m4a/mp3).
+on:
+  workflow_dispatch:
+    inputs:
+      steps: { description: "training steps", default: "25000" }
+      acav_gb: { description: "GB of real-world negative audio features to use", default: "3" }
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -q edge-tts numpy scipy onnxruntime onnx requests tqdm
+          pip install -q --no-deps openwakeword
+      - name: Train
+        run: python training/wakeword/train_wakeword_v1.py --steps ${{ inputs.steps }} --acav_gb ${{ inputs.acav_gb }} --mine branding/wakeword
+      - name: Publish
+        run: |
+          N=$(gh release list --limit 100 | grep -oE 'wakeword-[0-9]+' | sed 's/wakeword-//' | sort -n | tail -1); N=$(( ${N:-0} + 1 ))
+          gh release create wakeword-$N ww_out/alfred_ww.onnx ww_out/report.json \
+            --title "Wake word v$N (Alfred)" --notes "$(python -c "import json;r=json.load(open('ww_out/report.json'));t=str(r['recommended_threshold']);print('Threshold', t, json.dumps(r['thresholds'][t]))")" --latest=false
