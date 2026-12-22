@@ -8,6 +8,9 @@ on:
       steps: { description: "training steps", default: "25000" }
       acav_gb: { description: "GB of real-world negative audio features to use", default: "3" }
 
+permissions:
+  contents: write
+
 jobs:
   train:
     runs-on: ubuntu-latest

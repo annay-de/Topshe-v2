@@ -284,6 +284,21 @@ def main():
         print("validation features unavailable:", e, flush=True)
         val = Xn_speech[:, -1, :].astype(np.float16)
 
+    # Validation stream: first half -> extra real-world negatives for training, second half -> honest test
+    vfull = val.astype(np.float16)
+    if vfull.ndim == 3 and vfull.shape[1:] != (16, 96):
+        vfull = vfull.reshape(-1, 96)
+    if vfull.ndim == 2:
+        half = len(vfull) // 2
+        vtrain_stream, val = vfull[:half], vfull[half:]
+        idx = np.arange(0, len(vtrain_stream) - 16, 2)
+        vneg = np.stack([vtrain_stream[i:i + 16] for i in idx]).astype(np.float16)
+    else:
+        half = len(vfull) // 2
+        vneg, val = vfull[:half], vfull[half:]
+    acav = np.concatenate([acav.astype(np.float16), vneg])
+    print("negatives for training:", acav.shape, "| test stream:", val.shape, flush=True)
+
     # ---------------- train ----------------
     import torch
     import torch.nn as nn
@@ -316,6 +331,33 @@ def main():
         if step % 2500 == 0:
             print(f"step {step} loss {loss.item():.4f}", flush=True)
 
+    # ---------------- hard negatives: retrain on the clips it still confuses ----------------
+    def score_raw(X):
+        net.eval()
+        with torch.no_grad():
+            out = torch.cat([torch.sigmoid(net(torch.tensor(X[i:i + 8192].astype(np.float32))).squeeze(1)) for i in range(0, len(X), 8192)])
+        net.train()
+        return out.numpy()
+
+    for rnd_i in range(3):
+        cand = np.random.choice(len(acav), size=min(len(acav), 600_000), replace=False)
+        sc = score_raw(acav[np.sort(cand)])
+        hard_idx = np.sort(cand)[np.argsort(-sc)[:30_000]]
+        print(f"hard-negative round {rnd_i}: {int((sc > 0.5).sum())} of {len(sc)} negatives still above 0.5", flush=True)
+        hard = torch.tensor(acav[hard_idx].astype(np.float32))
+        opt2 = torch.optim.AdamW(net.parameters(), lr=2e-4, weight_decay=1e-3)
+        for step in range(6000):
+            ip = torch.randint(len(Xp_t), (128,))
+            ih = torch.randint(len(hard), (192,))
+            ia = np.sort(np.random.randint(0, acav_n, 192))
+            inr = torch.randint(len(near_t), (64,))
+            x = torch.cat([Xp_t[ip], hard[ih], torch.tensor(acav[ia].astype(np.float32)), near_t[inr]])
+            y = torch.cat([torch.ones(128), torch.zeros(192 + 192 + 64)])
+            w = torch.cat([torch.ones(128), torch.full((192,), 6.0), torch.full((192,), 3.0), torch.full((64,), 3.0)])
+            loss = (nn.functional.binary_cross_entropy_with_logits(net(x).squeeze(1), y, reduction="none") * w).mean()
+            opt2.zero_grad(); loss.backward(); opt2.step()
+        print(f"  round {rnd_i} loss {loss.item():.4f}", flush=True)
+
     # ---------------- evaluate ----------------
     net.eval()
 
@@ -327,8 +369,6 @@ def main():
     sn = score(Xn_near)
     # validation: continuous stream of embeddings (frames x 96) -> sliding 16-frame windows (80 ms steps)
     v = val.astype(np.float32)
-    if v.ndim == 3 and v.shape[1:] != (16, 96):
-        v = v.reshape(-1, 96)
     if v.ndim == 2:
         idx = np.arange(0, len(v) - 16)
         vs = np.concatenate([score(np.stack([v[i:i + 16] for i in idx[j:j + 20000]])) for j in range(0, len(idx), 20000)])
@@ -336,7 +376,7 @@ def main():
     else:
         vs = score(v); hours = len(v) * 0.08 / 3600 * 1.0
     report = {"test_voices": test_voices, "val_hours": round(hours, 2), "thresholds": {}}
-    for t in [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
+    for t in [0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99]:
         # count separate false wakes (a run of frames above threshold = one wake)
         above = vs > t
         fw = int(np.sum(above[1:] & ~above[:-1]) + (above[0] if len(above) else 0))
@@ -347,7 +387,7 @@ def main():
 
     # pick: best recall with < 0.5 false wakes/hour
     ok = [(float(t), r) for t, r in report["thresholds"].items() if r["false_wakes_per_hour"] < 0.5]
-    best = max(ok, key=lambda z: z[1]["recall_new_voices"]) if ok else (0.9, report["thresholds"]["0.9"])
+    best = max(ok, key=lambda z: z[1]["recall_new_voices"]) if ok else (0.99, report["thresholds"]["0.99"])
     report["recommended_threshold"] = best[0]
 
     class WithSigmoid(nn.Module):
