@@ -28,6 +28,7 @@ class MediaListener : NotificationListenerService() {
         val text = (ex.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT) ?: ex.getCharSequence(android.app.Notification.EXTRA_TEXT))?.toString().orEmpty()
         if (title.isBlank() && text.isBlank()) return
         val app = runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(n.packageName, 0)).toString() }.getOrDefault(n.packageName)
+        if (n.packageName in MESSENGERS && Prefs(this).announceMessages) Announcer.maybe(this, app, title, text)
         synchronized(notes) {
             notes.removeAll { it.app == app && it.title == title && it.text == text }
             notes.add(0, Note(app, title, text.take(300), System.currentTimeMillis()))
@@ -39,6 +40,8 @@ class MediaListener : NotificationListenerService() {
         @Volatile private var me: MediaListener? = null
         private val notes = mutableListOf<Note>()
         private val SKIP = setOf("android", "com.android.systemui")
+        private val MESSENGERS = setOf("com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.messaging",
+            "org.telegram.messenger", "com.instagram.android", "com.Slack", "com.discord", "com.samsung.android.messaging")
 
         fun recent(maxAgeMs: Long = 6 * 3600_000L): List<Note> = synchronized(notes) {
             notes.filter { System.currentTimeMillis() - it.at < maxAgeMs && it.app !in SKIP }
@@ -65,4 +68,36 @@ object MediaAccess {
     fun playFromSearch(c: MediaController, query: String): Boolean = runCatching {
         c.transportControls.playFromSearch(query, Bundle()); true
     }.getOrDefault(false)
+}
+
+
+/** Reads new messages aloud while headphones are connected (like Siri's Announce Notifications). */
+object Announcer {
+    private var tts: android.speech.tts.TextToSpeech? = null
+    private var lastKey = ""
+    private var lastAt = 0L
+
+    private fun headphones(ctx: android.content.Context): Boolean {
+        val am = ctx.getSystemService(android.media.AudioManager::class.java)
+        return am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS).any {
+            it.type in setOf(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET,
+                android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES, android.media.AudioDeviceInfo.TYPE_USB_HEADSET,
+                android.media.AudioDeviceInfo.TYPE_BLE_HEADSET)
+        }
+    }
+
+    fun maybe(ctx: android.content.Context, app: String, title: String, text: String) {
+        if (!headphones(ctx) || text.isBlank()) return
+        if (ListenerService.state == ListenerService.State.HEARING || ListenerService.state == ListenerService.State.BUSY) return
+        val key = "$app|$title|$text"
+        if (key == lastKey || System.currentTimeMillis() - lastAt < 4000) return
+        lastKey = key; lastAt = System.currentTimeMillis()
+        val say = "$title on $app: ${text.take(220)}"
+        val t = tts
+        if (t == null) {
+            tts = android.speech.tts.TextToSpeech(ctx.applicationContext) { st ->
+                if (st == android.speech.tts.TextToSpeech.SUCCESS) tts?.speak(say, android.speech.tts.TextToSpeech.QUEUE_ADD, null, key)
+            }
+        } else t.speak(say, android.speech.tts.TextToSpeech.QUEUE_ADD, null, key)
+    }
 }

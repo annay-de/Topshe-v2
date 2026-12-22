@@ -249,6 +249,10 @@ class MainActivity : Activity() {
             (b as Button).text = bnLabel()
             status.text = "Saved."
         })
+        advBody.addView(k.buttonV(annLabel()) { b ->
+            prefs.announceMessages = !prefs.announceMessages
+            (b as Button).text = annLabel()
+        })
         advBody.addView(k.button("Speed test") {
             background("Testing speed... (up to 3 minutes)") { Brain.speedTest(this, Memory(this).facts()) }
         })
@@ -382,6 +386,8 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 29) getSystemService(android.app.role.RoleManager::class.java)
             .isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT) else false
     }.getOrDefault(false)
+
+    private fun annLabel() = "Read new messages aloud with headphones: " + if (prefs.announceMessages) "on" else "off"
 
     private fun bnLabel() = "Bengali hearing: " + if (prefs.bengaliHearing) "on (tap to turn off)" else "off (tap to turn on)"
 

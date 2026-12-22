@@ -28,6 +28,11 @@ class Prefs(ctx: Context) {
         get() = if (sp.getInt("wakeVer", 0) < 47) DEFAULT_WAKE else sp.getString("wakeSpellings", DEFAULT_WAKE) ?: DEFAULT_WAKE
         set(v) = sp.edit().putString("wakeSpellings", v).putInt("wakeVer", 47).apply()
 
+    /** Read new messages aloud when headphones are connected. */
+    var announceMessages: Boolean
+        get() = sp.getBoolean("announceMessages", true)
+        set(v) = sp.edit().putBoolean("announceMessages", v).apply()
+
     /** Bengali hearing (a second speech model on every request). Off by default: faster, less noise. */
     var bengaliHearing: Boolean
         get() = sp.getBoolean("bengaliHearing", false)
