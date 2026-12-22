@@ -88,6 +88,8 @@ def decode(mp3):
 
 
 def trim(x, thr=0.02):
+    if len(x) == 0:
+        return x
     a = np.abs(x) / (np.abs(x).max() + 1e-6)
     idx = np.where(a > thr)[0]
     return x[idx[0]: idx[-1] + 1] if len(idx) else x
