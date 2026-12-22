@@ -43,6 +43,7 @@ class WakeWord private constructor(ctx: Context, private val threshold: Float) {
     private val feats = ArrayList<FloatArray>()            // frames x 96
     private var warm = 0
     private var cooldown = 0
+    private var above = 0
     var lastScore = 0f
         private set
 
@@ -51,6 +52,7 @@ class WakeWord private constructor(ctx: Context, private val threshold: Float) {
     fun reset() {
         raw.fill(0); pending = ShortArray(0); melBuf.clear(); feats.clear(); warm = 0; cooldown = 0
         repeat(76) { melBuf.add(FloatArray(32) { 1f }) }
+        above = 0
     }
 
     /** Feed any amount of 16 kHz audio; returns true when "Alfred" was just heard. */
@@ -98,7 +100,9 @@ class WakeWord private constructor(ctx: Context, private val threshold: Float) {
             ww.run(mapOf(wwIn to t)).use { r -> flatten(r[0].value)[0] }
         }
         if (cooldown > 0) { cooldown--; return false }
-        if (lastScore >= threshold) { cooldown = 25; return true }     // ~2 s before it can fire again
+        // Two frames in a row above the bar (a real "Alfred" lasts several frames; noise blips don't)
+        above = if (lastScore >= threshold) above + 1 else 0
+        if (above >= 2) { above = 0; cooldown = 25; return true }     // ~2 s before it can fire again
         return false
     }
 
