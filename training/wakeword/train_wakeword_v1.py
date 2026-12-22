@@ -344,7 +344,7 @@ def main():
 
     torch.onnx.export(WithSigmoid(net), torch.zeros(1, 16, 96), str(out / "alfred_ww.onnx"),
                       input_names=["input"], output_names=["score"], opset_version=13,
-                      dynamic_axes={"input": {0: "batch"}, "score": {0: "batch"}})
+                      dynamic_axes={"input": {0: "batch"}, "score": {0: "batch"}}, dynamo=False)
     (out / "report.json").write_text(json.dumps(report, indent=1))
     print("done", f"{time.time()-t0:.0f}s", "threshold", best[0], flush=True)
 
