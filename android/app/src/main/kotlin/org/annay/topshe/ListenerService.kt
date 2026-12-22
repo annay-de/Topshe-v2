@@ -133,7 +133,7 @@ class ListenerService : Service() {
                 val e = Ear(this@ListenerService, prefs).also { ear = it }
                 e.open()
                 setState(State.LISTENING, "Listening for \"Alfred\"")
-                ActivityLog.add(this@ListenerService, "Listening (brain ${Brain.loadedName}, ${memory.facts().size} facts)")
+                ActivityLog.add(this@ListenerService, "Listening (brain ${Brain.loadedName}, ${memory.facts().size} facts, wake: ${e.wakeEngine})")
                 // Get the brain's fixed instructions ready while you're not talking yet
                 scope.launch { runCatching { Brain.warmUp(memory.facts()) }; logSpeed() }
                 while (isActive) {

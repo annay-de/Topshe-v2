@@ -31,6 +31,27 @@ jobs:
           mkdir -p android/app/src/main/jniLibs/arm64-v8a
           cp -v jniLibs/arm64-v8a/* android/app/src/main/jniLibs/arm64-v8a/
 
+      - name: ONNX Runtime Java (for the trained wake word; uses sherpa's newer native runtime)
+        run: |
+          V=1.22.0
+          curl -sSfL -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$V/onnxruntime-android-$V.aar
+          mkdir -p ort android/app/libs && cd ort && unzip -q ../ort.aar && cd ..
+          cp ort/classes.jar android/app/libs/onnxruntime.jar
+          cp ort/jni/arm64-v8a/libonnxruntime4j_jni.so android/app/src/main/jniLibs/arm64-v8a/
+
+      - name: Bundle the trained "Alfred" wake word (newest wakeword-N release, if any)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name' | grep -oE '^wakeword-[0-9]+$' | sed 's/wakeword-//' | sort -n | tail -1)
+          if [ -n "$N" ]; then
+            D=android/app/src/main/assets/ww; mkdir -p $D
+            gh release download wakeword-$N -R ${{ github.repository }} -p alfred_ww.onnx -p report.json -D $D
+            for n in melspectrogram.onnx embedding_model.onnx; do
+              curl -sSfL -o $D/$n https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/$n; done
+            ls -la $D
+          else echo "No trained wake word yet - the app uses the keyword spotter"; fi
+
       - name: Check the in-app model download links still work
         continue-on-error: true
         run: |

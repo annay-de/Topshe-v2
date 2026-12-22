@@ -68,4 +68,6 @@ dependencies {
     implementation("org.apache.commons:commons-compress:1.26.2")
     // Daily background sync (upload what you said, download new brains)
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // ONNX Runtime Java API for the trained wake word (jar + JNI glue from CI; native runtime is sherpa's)
+    implementation(files("libs/onnxruntime.jar"))
 }

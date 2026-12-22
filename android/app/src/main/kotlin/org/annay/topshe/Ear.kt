@@ -24,6 +24,9 @@ const val SAMPLE_RATE = 16000
  */
 class Ear(ctx: Context, prefs: Prefs) {
     private val kws: KeywordSpotter = VoiceModels.keywordSpotter(ctx, prefs)
+    /** The trained "Alfred" detector, if bundled (else the keyword spotter above does the job). */
+    private val alfred: WakeWord? = WakeWord.create(ctx, prefs)
+    val wakeEngine get() = if (alfred != null) "trained Alfred model" else "keyword spotter"
     private var kwsStream: OnlineStream = kws.createStream()
     private val speaker = VoiceModels.speakerExtractor(ctx)
     private val profile = VoiceModels.loadProfile(ctx)
@@ -61,6 +64,10 @@ class Ear(ctx: Context, prefs: Prefs) {
         while (keepGoing()) {
             if (!readFully(frame)) return false
             preroll.push(frame)
+            if (alfred != null) {
+                if (alfred.accept(frame)) return true
+                continue
+            }
             kwsStream.acceptWaveform(VoiceModels.toFloats(frame), SAMPLE_RATE)
             var hit = false
             while (kws.isReady(kwsStream)) {
@@ -80,6 +87,7 @@ class Ear(ctx: Context, prefs: Prefs) {
         // Fresh wake-word stream so half-heard audio from before doesn't carry over
         kwsStream.release()
         kwsStream = kws.createStream()
+        alfred?.reset()
     }
 
     class Utterance(val wake: ShortArray, val speech: ShortArray) {
@@ -170,6 +178,7 @@ class Ear(ctx: Context, prefs: Prefs) {
         close()
         runCatching { kwsStream.release() }
         runCatching { kws.release() }
+        runCatching { alfred?.close() }
         runCatching { speaker.release() }
         runCatching { stt.release() }
         runCatching { bnStt?.release() }
