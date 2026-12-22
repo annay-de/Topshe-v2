@@ -123,8 +123,10 @@ class Music(private val ctx: Context, private val speaker: Speaker) {
     private suspend fun spotify(query: String) {
         if (query.isBlank()) return resume()
         if (!installed(SPOTIFY)) return speaker.say("Spotify isn't installed.")
+        // Best way: Spotify's Web API finds it and plays it on this phone (Premium + Connect Spotify in Settings)
+        if (SpotifyApi.connected(ctx) && apiPlay(query)) return
         speaker.say("Playing $query on Spotify.")
-        // Best way: Spotify's own player plays the first result (needs notification access)
+        // Next best: Spotify's own player plays the first result (needs notification access)
         if (MediaAccess.granted(ctx)) {
             var c = MediaAccess.controller(ctx, SPOTIFY)
             if (c == null) {                               // Spotify closed: open it, wait for its player
@@ -149,6 +151,33 @@ class Music(private val ctx: Context, private val speaker: Speaker) {
             ActivityLog.add(ctx, "Spotify didn't start playing '$query' (locked=${locked()})")
             speaker.say(if (locked()) "Spotify didn't start. Unlock the phone and it should play." else "Spotify didn't start playing.")
         }
+    }
+
+    /** Search + play through Spotify's API. Opens Spotify first if it isn't running. */
+    private suspend fun apiPlay(query: String): Boolean {
+        val found = withContext(Dispatchers.IO) { runCatching { SpotifyApi.search(ctx, query) }.getOrNull() }
+        if (found == null) {
+            ActivityLog.add(ctx, "Spotify API: nothing found for '$query'. ${SpotifyApi.lastError}")
+            return false
+        }
+        val what = found.name + (if (found.by.isNotBlank()) " by ${found.by}" else "")
+        var device = withContext(Dispatchers.IO) { runCatching { SpotifyApi.phoneDevice(ctx) }.getOrNull() }
+        if (device == null) {                                   // Spotify not running: start it, wait until it shows up
+            ctx.packageManager.getLaunchIntentForPackage(SPOTIFY)?.let { launch(it) }
+            var waited = 0L
+            while (device == null && waited < 10_000) {
+                delay(700); waited += 700
+                device = withContext(Dispatchers.IO) { runCatching { SpotifyApi.phoneDevice(ctx) }.getOrNull() }
+            }
+        }
+        if (device == null) {
+            ActivityLog.add(ctx, "Spotify API: phone not available as a device. ${SpotifyApi.lastError}")
+            return false
+        }
+        val ok = withContext(Dispatchers.IO) { runCatching { SpotifyApi.play(ctx, found, device) }.getOrDefault(false) }
+        if (!ok) { ActivityLog.add(ctx, "Spotify API: ${SpotifyApi.lastError}"); return false }
+        speaker.say("Playing $what.")
+        return true
     }
 
     /** Finds the top YouTube result (no API key needed) and opens it in Brave. */

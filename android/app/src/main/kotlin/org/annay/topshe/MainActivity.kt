@@ -41,6 +41,8 @@ class MainActivity : Activity() {
     private lateinit var brainBar: android.widget.ProgressBar
     private lateinit var updBar: android.widget.ProgressBar
     private lateinit var setupCard: LinearLayout
+    private lateinit var assistBtn: Button
+    private lateinit var spotifyStatus: TextView
     private var setupForced = false
     private lateinit var updCard: LinearLayout
     private lateinit var permBtn: Button
@@ -62,6 +64,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         if (intent?.getBooleanExtra(EXTRA_AUTOSTART, false) == true) autostart()
+        intent?.getIntExtra("tab", -1)?.takeIf { it >= 0 && ::status.isInitialized }?.let { show(it); refresh() }
     }
 
     /** Opened by the tile: start listening and get out of the way. */
@@ -148,6 +151,12 @@ class MainActivity : Activity() {
         voiceBar = k.bar(); setupCard.addView(voiceBar)
         recordBtn = k.button("3. Record my voice (talk for 25 seconds)") { enrollVoice() }
         setupCard.addView(recordBtn)
+        assistBtn = k.button("4. Make Alfred your assistant (hold the power button to talk)") {
+            setStatus("Choose Alfred as the 'Digital assistant app', then come back. Also turn on 'Use text from screen'.")
+            runCatching { startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)) }
+                .onFailure { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+        }
+        setupCard.addView(assistBtn)
         col.addView(setupCard)
 
         // ---- Brain ----
@@ -163,6 +172,20 @@ class MainActivity : Activity() {
         c5.addView(brainStatus)
         brainBar = k.bar(); c5.addView(brainBar)
         col.addView(c5)
+
+        // ---- Spotify: plays songs for real (Premium + your own free Spotify developer app) ----
+        val sc = k.card("Spotify")
+        sc.addView(k.text("One-time: create an app at developer.spotify.com (Dashboard > Create app). " +
+            "Redirect URI: ${SpotifyApi.REDIRECT}  -  tick Web API. Paste its Client ID here.", 13f))
+        val cid = k.input("Spotify Client ID", SpotifyApi.clientId(this))
+        sc.addView(cid)
+        spotifyStatus = k.text("", 13f, Look.TEXT).apply { setPadding(0, k.dp(8), 0, 0) }
+        sc.addView(k.button("Connect Spotify") {
+            SpotifyApi.setClientId(this, cid.text.toString())
+            if (!SpotifyApi.startLogin(this)) spotifyStatus.text = "Paste the Client ID first."
+        })
+        sc.addView(spotifyStatus)
+        col.addView(sc)
 
         // ---- App updates: only when a new build is out ----
         updCard = k.card("App update")
@@ -321,6 +344,9 @@ class MainActivity : Activity() {
         log.text = ActivityLog.read(this)
         if (::setupCard.isInitialized) {
             val pOk = permsDone(); val vOk = Store.voiceModelsReady(this); val rOk = Store.voiceProfile(this).exists()
+            val aOk = isAssistant()
+            assistBtn.text = if (aOk) "4. Alfred is your assistant - done (hold power to talk)" else "4. Make Alfred your assistant (hold the power button to talk)"
+            spotifyStatus.text = if (SpotifyApi.connected(this)) "Connected. \"Play ...\" starts the song." else "Not connected yet."
             permBtn.text = if (pOk) "1. Permissions - done" else "1. Allow permissions"
             voiceBtn.text = if (vOk) "2. Voice models - done" else "2. Download voice models (about 330 MB, use Wi-Fi)"
             recordBtn.text = if (rOk) "3. Voice recorded - done (tap to redo)" else "3. Record my voice (talk for 25 seconds)"
@@ -352,6 +378,11 @@ class MainActivity : Activity() {
     }
 
     @SuppressLint("BatteryLife")
+    private fun isAssistant(): Boolean = runCatching {
+        if (Build.VERSION.SDK_INT >= 29) getSystemService(android.app.role.RoleManager::class.java)
+            .isRoleHeld(android.app.role.RoleManager.ROLE_ASSISTANT) else false
+    }.getOrDefault(false)
+
     private fun bnLabel() = "Bengali hearing: " + if (prefs.bengaliHearing) "on (tap to turn off)" else "off (tap to turn on)"
 
     private fun brainLine() =

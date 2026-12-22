@@ -59,7 +59,10 @@ class Actions(private val ctx: Context, private val speaker: Speaker,
                 if (quick != null) speaker.say(quick)
                 else {
                     speaker.streamStart()            // shows and speaks the answer while it's being written
-                    val answer = Brain.chat(q, memory.facts()) { speaker.streamUpdate(it) }
+                    // "What's this?" / "reply to this": include what was on screen when you called Alfred
+                    val ask = if (ScreenContext.relevant(q)) "On my screen (${ScreenContext.recentApp()}):\n" +
+                        ScreenContext.recent()!!.take(1500) + "\n\nMy question: $q" else q
+                    val answer = Brain.chat(ask, memory.facts()) { speaker.streamUpdate(it) }
                     if (Brain.lastStats.isNotBlank()) ActivityLog.add(ctx, Brain.lastStats)
                     if (Brain.wasStopped) { speaker.streamCancel(); return Result(true, "cancelled") }
                     speaker.streamEnd(answer)

@@ -56,6 +56,7 @@ class ListenerService : Service() {
         @Volatile var lastEventAt = 0L
             private set
         @Volatile private var talkNow = false
+        @Volatile private var oneShot = false
 
         fun send(ctx: Context, action: String) {
             val i = Intent(ctx, ListenerService::class.java).setAction(action)
@@ -98,8 +99,11 @@ class ListenerService : Service() {
             ACTION_KILL -> kill()
             ACTION_PAUSE -> pause()
             ACTION_RELOAD -> reload()
-            ACTION_TALK -> { talkNow = true; startListening() }
-            else -> startListening()
+            ACTION_TALK -> {
+                if (state == State.OFF) oneShot = true     // opened just for this request: switch off after
+                talkNow = true; startListening()
+            }
+            else -> { oneShot = false; startListening() }
         }
         return START_NOT_STICKY   // never restarts on its own
     }
@@ -138,6 +142,7 @@ class ListenerService : Service() {
                     talkNow = false
                     if (!woke && !pushed) break
                     if (!handleWake(e, pushed)) { pauseFromInside(); break }
+                    if (oneShot) { oneShot = false; kill(); break }
                     e.flush()
                     if (isActive) setState(State.LISTENING, "Listening for \"Alfred\"")
                 }
