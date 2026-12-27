@@ -1,8 +1,20 @@
 {
- "status": "training",
+ "status": "published",
  "started": "2026-12-26T22:55:27+00:00",
  "started_ts": 1798325727.8791733,
  "kernel": "annayde/topshe-trainer",
  "interactions": 0,
- "role": "command"
+ "role": "command",
+ "version": 7,
+ "scores": {
+  "synthetic": 1.0,
+  "bengali": 0.9733333333333334,
+  "heard": 0.8692579505300353,
+  "yours": null,
+  "style_routing": 0.97,
+  "memory_chat": 1.0,
+  "gguf_smoke": 1.0,
+  "weight_check": true
+ },
+ "ended": "2026-12-27T05:58:57+00:00"
 }
